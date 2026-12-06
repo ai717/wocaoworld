@@ -32,7 +32,7 @@ $env:https_proxy = $env:HTTPS_PROXY
 $cms = Start-Process -FilePath 'node.exe' -WorkingDirectory $ProjectRoot -WindowStyle Hidden `
   -ArgumentList @('src/cli.mjs', 'cms', "$port") -PassThru
 
-$config = Get-Content -LiteralPath (Join-Path $ProjectRoot 'config.json') -Raw | ConvertFrom-Json
+$config = Get-Content -LiteralPath (Join-Path $ProjectRoot 'config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $basePath = ([Uri]$config.site.url).AbsolutePath.TrimEnd('/')
 if ($basePath -eq '/') { $basePath = '' }
 $previewUrl = "http://127.0.0.1:$port/"

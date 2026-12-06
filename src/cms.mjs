@@ -26,7 +26,7 @@ function edit(id){$('e'+id).hidden=!$('e'+id).hidden;}
 async function save(id){const r=await fetch('/api/sources/'+id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('u'+id).value,mode:$('m'+id).value})});status(await r.text());load();}
 async function removeSource(id){if(!confirm('移除该订阅源？历史文章会保留。'))return;const r=await fetch('/api/sources/'+id,{method:'DELETE'});status(await r.text());load();}
 async function removeAndDelete(id){if(!confirm('危险操作：移除订阅源并删除该源全部历史文章？'))return;if(!confirm('再次确认：文章将永久删除。'))return;const r=await fetch('/api/sources/'+id+'?deletePosts=1',{method:'DELETE'});status(await r.text());load();}
-async function act(name){status('执行中…');const r=await fetch('/api/actions/'+name,{method:'POST'});const raw=await r.text();try{const d=JSON.parse(raw);status(d.message||(d.logs?d.logs.join('\n'):raw));}catch{status(raw);}if(['build','preview','sync','pull'].includes(name))load();}
+async function act(name){status('执行中…');const r=await fetch('/api/actions/'+name,{method:'POST'});const raw=await r.text();try{const d=JSON.parse(raw);status(d.message||(d.logs?d.logs.join('\\n'):raw));}catch{status(raw);}if(['build','preview','sync','pull'].includes(name))load();}
 function preview(){window.open('http://127.0.0.1:65354/','_blank','noopener');status('已在新标签页打开前台预览');}
 $('form').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/sources',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:$('url').value,mode:$('mode').value})});status(await r.text());if(r.ok)$('url').value='';load();};$('settings').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/site',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({title:$('title').value,description:$('description').value,footer:$('footer').value,url:$('siteUrl').value,lang:$('lang').value,postsPerPage:Number($('postsPerPage').value),noindex:$('noindex').checked,proxy:$('proxy').value.trim()})});status(await r.text());load();};function addDeleteButtons(){document.querySelectorAll('.source-actions').forEach(a=>{if(a.querySelector('.delete-all'))return;const b=document.createElement('button');b.className='danger delete-all';b.textContent='移除并删除文章';b.onclick=()=>removeAndDelete(Number(a.querySelector('button').getAttribute('onclick').match(/\\d+/)[0]));a.appendChild(b);});}load().then(addDeleteButtons);setInterval(addDeleteButtons,500);
 </script>`;
@@ -101,7 +101,8 @@ export function startCms({ port = 65354, host = '127.0.0.1', log = console.log }
       }
       if (req.method === 'POST' && url.pathname === '/api/actions/pull') {
         try {
-          const { stdout, stderr } = await execFileAsync('git', ['pull', 'origin', 'main'], { cwd: ROOT });
+          await execFileAsync('git', ['checkout', '--', 'data/'], { cwd: ROOT });
+          const { stdout, stderr } = await execFileAsync('git', ['pull', '--rebase', '--autostash', 'origin', 'main'], { cwd: ROOT });
           reconcileConfigSources();
           const msg = (stdout || stderr || '拉取完成').trim();
           json(res, { ok: true, message: `已从云端拉取更新：${msg}` });
