@@ -10,8 +10,8 @@
       "active": true,
       "etag": "W/\"bf927c07ec5f10a30667bb256b763601\"",
       "lastModified": "Thu, 26 Nov 2026 15:34:44 GMT",
-      "lastFetchedAt": 1797216141447,
-      "lastStatus": "失败: 请求失败: The operation was aborted due to timeout"
+      "lastFetchedAt": 1797278783376,
+      "lastStatus": "ok"
     }
   ]
 }
