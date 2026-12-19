@@ -94,6 +94,21 @@ function main(config) {
     "dialer-proxy": G, // 前置代理：通过 "🚀 节点选择" 策略组中转
   };
 
+  // 第二个 Notte 住宅代理：指定加州洛杉矶（已实测 city-los.angeles 出口有效）
+  const notteLAProxy = {
+    name: "🏠 Notte-洛杉矶住宅",
+    type: "http",
+    server: "proxy.notte.cc",
+    port: 443,
+    username: "city-los.angeles_sticky-la1", // 洛杉矶粘性住宅 IP
+    password: "sk-notte-org-a0a8360f23f54059ab12b5a392e7a00addead555b908485b9ac295ee60ee6ac3", // 第二个 Notte 账号 API Key
+    tls: true,
+    sni: "proxy.notte.cc",
+    "dialer-proxy": G, // 前置代理：通过 "🚀 节点选择" 策略组中转
+  };
+
+  const residentialNames = [nyResidentialProxy.name, notteProxy.name, notteLAProxy.name];
+
   // 5. 核心策略组列表（全量同步 PC 端新增的 6 大精细化分组）
   const groups = [
     {
@@ -116,9 +131,7 @@ function main(config) {
       ...groupBaseOption,
       name: AI,
       type: "select",
-      proxies: [nyResidentialProxy.name, notteProxy.name].concat(
-        aiList.filter((n) => n !== nyResidentialProxy.name && n !== notteProxy.name)
-      ),
+      proxies: residentialNames.concat(aiList.filter((n) => !residentialNames.includes(n))),
       icon: iconBase + "ChatGPT.png",
     },
     {
@@ -126,9 +139,7 @@ function main(config) {
       name: TIKTOK,
       type: "select",
       url: "https://www.tiktok.com/generate_204",
-      proxies: [nyResidentialProxy.name, notteProxy.name, G, AUTO, "DIRECT"].concat(
-        aiList.filter((n) => n !== nyResidentialProxy.name && n !== notteProxy.name)
-      ),
+      proxies: residentialNames.concat([G, AUTO, "DIRECT"], aiList.filter((n) => !residentialNames.includes(n))),
       icon: iconBase + "TikTok.png",
     },
     {
@@ -136,7 +147,7 @@ function main(config) {
       name: NETFLIX,
       type: "select",
       url: "https://www.netflix.com/title/80018499",
-      proxies: [G, AUTO, "DIRECT", nyResidentialProxy.name, notteProxy.name],
+      proxies: [G, AUTO, "DIRECT"].concat(residentialNames),
       icon: iconBase + "Netflix.png",
     },
     {
@@ -144,7 +155,7 @@ function main(config) {
       name: YOUTUBE,
       type: "select",
       url: "https://www.youtube.com/generate_204",
-      proxies: [G, AUTO, "DIRECT", nyResidentialProxy.name, notteProxy.name],
+      proxies: [G, AUTO, "DIRECT"].concat(residentialNames),
       icon: iconBase + "YouTube.png",
     },
     {
@@ -152,7 +163,7 @@ function main(config) {
       name: SPOTIFY,
       type: "select",
       url: "https://www.spotify.com",
-      proxies: [G, AUTO, "DIRECT", nyResidentialProxy.name, notteProxy.name],
+      proxies: [G, AUTO, "DIRECT"].concat(residentialNames),
       icon: iconBase + "Spotify.png",
     },
     {
@@ -160,7 +171,7 @@ function main(config) {
       name: GOOGLE,
       type: "select",
       url: "https://www.google.com/generate_204",
-      proxies: [G, AUTO, "DIRECT", nyResidentialProxy.name, notteProxy.name],
+      proxies: [G, AUTO, "DIRECT"].concat(residentialNames),
       icon: iconBase + "Google_Search.png",
     },
     {
@@ -207,7 +218,7 @@ function main(config) {
     if (!list.length) return;
     const regionProxies = [G, AUTO].concat(
       list,
-      name === "🇺🇸 美国" ? [nyResidentialProxy.name, notteProxy.name] : []
+      name === "🇺🇸 美国" ? residentialNames : []
     );
     groups.push({
       ...groupBaseOption,
@@ -246,12 +257,13 @@ function main(config) {
   }
 
   config.proxies = keep
-    .filter((p) => p.name !== nyResidentialProxy.name && p.name !== notteProxy.name)
-    .concat([nyResidentialProxy, notteProxy]);
+    .filter((p) => !residentialNames.includes(p.name))
+    .concat([nyResidentialProxy, notteProxy, notteLAProxy]);
   config["proxy-groups"] = groups;
 
   // 8. 安卓 FlClash 内核调优（关闭桌面进程严格匹配，启用低内存与长连接保活）
   config["mode"] = "rule";
+  config["ipv6"] = false;
   config["tcp-concurrent"] = true;
   config["unified-delay"] = true;
   config["keep-alive-interval"] = 1800;
@@ -369,13 +381,15 @@ function main(config) {
 
   // 12. 精细化优先级分流规则体系（与 PC 端严格对齐）
   config.rules = [
-    // ① 局域网与 QUIC 拦截（解决移动网络双跳代理偶发断流）
+    // ① 局域网与 QUIC / 公网 IPv6 拦截（解决移动网络双跳代理偶发断流及 IPv6 bind6 卡顿）
     "RULE-SET,gs_private,DIRECT",
     "AND,((NETWORK,UDP),(DST-PORT,443)),REJECT",
+    "IP-CIDR6,2000::/3,REJECT,no-resolve",
 
     // ② IP 检测与个人站长白名单
     "DOMAIN-SUFFIX,ipinfo.io," + AI,
     "DOMAIN-SUFFIX,ip2location.com," + AI,
+    "DOMAIN-SUFFIX,dedirock.com," + AI,
     "DOMAIN-SUFFIX,adsterra.com," + MEDIA,
     "DOMAIN-SUFFIX,ncat21.com," + MEDIA,
 
