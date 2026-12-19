@@ -1,0 +1,62 @@
+# Profile Enhancement Merge Template for Clash Verge
+
+profile:
+  store-selected: true
+
+# ===== 下面是新增的多端口分流配置 =====
+listeners:
+  - name: env14
+    type: mixed
+    port: 7891
+    proxy: "🇯🇵Japan 03"
+
+  - name: env15
+    type: mixed
+    port: 7892
+    proxy: "🇯🇵Japan 02"
+
+  - name: env16
+    type: mixed
+    port: 7893
+    proxy: "🏠 Notte-美国住宅"
+
+  - name: env17
+    type: mixed
+    port: 7894
+    proxy: "🏠 Notte-美国住宅"
+
+  - name: env18
+    type: mixed
+    port: 7895
+    proxy: "🏠 Notte-洛杉矶住宅"
+
+  - name: env19
+    type: mixed
+    port: 7896
+    proxy: "🇺🇸United States 04"
+
+  - name: env_jp4
+    type: mixed
+    port: 7898
+    proxy: "🇯🇵Japan 04"
+
+  - name: env_sg1
+    type: mixed
+    port: 7899
+    proxy: "🇸🇬Singapore 01"
+
+  - name: env_uk1
+    type: mixed
+    port: 7900
+    proxy: "🏠 Notte-旧金山住宅"
+
+  - name: env20
+    type: mixed
+    port: 7901
+    proxy: "🏠 Notte-洛杉矶住宅"
+
+  - name: env21
+    type: mixed
+    port: 7902
+    proxy: "🏠 Notte-东京住宅" 
+    
