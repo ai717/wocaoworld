@@ -72,7 +72,7 @@ function main(config) {
   const nyResidentialProxy = {
     name: "🇺🇸 纽约静态家宽-落地",
     type: "socks5",
-    server: "188.220.236.58",
+    server: "205.186.120.144",
     port: 50101,
     username: "evergreen333",
     password: "7A7wgjoC99",
