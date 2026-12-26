@@ -527,6 +527,8 @@ function main(config) {
 
     // Monetag 站长后台白名单，置于 gs_reject 之前防止被广告规则拦截
     "DOMAIN-SUFFIX,monetag.com," + G,
+    // 京东全系直连白名单（置于 gs_reject 之前，防止前端脚本/日志/联盟跳转域名被拦截导致页面打不开）
+    "GEOSITE,jd," + CN,
 
     "RULE-SET,gs_reject,REJECT",
     "RULE-SET,gs_lancidr,DIRECT",

@@ -503,8 +503,9 @@ function main(config) {
     "DOMAIN-SUFFIX,onedrive.com," + MICROSOFT,
     "DOMAIN-SUFFIX,bing.com," + MICROSOFT,
 
-    // ⑨ 站长后台白名单、广告拦截与局域网 IP
+    // ⑨ 站长后台白名单、京东直连白名单、广告拦截与局域网 IP
     "DOMAIN-SUFFIX,monetag.com," + G,
+    "GEOSITE,jd," + CN,
     "RULE-SET,gs_reject,REJECT",
     "RULE-SET,gs_lancidr,DIRECT",
 
